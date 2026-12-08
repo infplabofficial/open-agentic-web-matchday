@@ -18,7 +18,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8081/pitchbook": "PitchBook"
+    "https://pitchbook-haesol.pages.dev/pitchbook": "PitchBook"
   },
   "commondefs": {
     "replacement_strings": {
@@ -48,7 +48,7 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help the players, guests and opposing teams of Haesol FC, an amateur football club in Gimhae: its weekly hours, its squad, guest places and their fees, and friendly matches.\n{grounding_rules}\nHow to work:\n- For a court's free times, its price or a hold on it, ask pitchbook with the date, the start time, the hours and the number of players, and nothing else. Ask it before you confirm a friendly here, so the visitor agrees to the real total, and again after the match is confirmed so the court is held; its own window then opens for the visitor's details.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
-        "http://localhost:8081/pitchbook"
+        "https://pitchbook-haesol.pages.dev/pitchbook"
       ]
     }
   ]

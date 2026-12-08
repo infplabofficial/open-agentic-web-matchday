@@ -41,7 +41,7 @@
     # put each partner's https network URL here and in "tools", its origin in
     # allowed_peers, and run ../tools/configure-hosts.mjs.
     "link_labels": {
-        "http://localhost:8081/pitchbook": "PitchBook"
+        "https://pitchbook-haesol.pages.dev/pitchbook": "PitchBook"
     },
 
     "commondefs": {
@@ -115,7 +115,7 @@ How to work:
 """,
             # The partner's exact network URL, as in link_labels.
             "tools": [
-                "http://localhost:8081/pitchbook"
+                "https://pitchbook-haesol.pages.dev/pitchbook"
             ]
         }
     ]

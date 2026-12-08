@@ -27,7 +27,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8081"
+    "https://pitchbook-haesol.pages.dev"
   ],
   "peer_policy": {
     "mode": "closed",

@@ -19,7 +19,7 @@ export class HoldWindow {
    * The sites allowed to make this hold, as exact origins with the port. Never "*".
    */
   static CALLERS = [
-    "http://127.0.0.1:8080",
+    "https://matchday-haesol.pages.dev",
   ];
 
   /**
@@ -145,7 +145,7 @@ export class HoldWindow {
   /**
    * Read a caller's host, for the window's own sentence.
    *
-   * :param origin: The calling site's origin, such as http://127.0.0.1:8080.
+   * :param origin: The calling site's origin, such as https://matchday-haesol.pages.dev.
    * :return: The host, or "another site".
    */
   static hostOf(origin) {

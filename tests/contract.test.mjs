@@ -23,14 +23,27 @@ const pitchbookHtml = await read("pitchbook/index.html");
 
 const partnerUrl = matchdayNetwork.tools[0].tools[0];
 const partner = new URL(partnerUrl);
-const callerOrigin = new URL(matchdayManifest.networks[0].url ? "http://127.0.0.1:8080" : "http://127.0.0.1:8080").origin;
+
+// Each page names the other site. tools/configure-hosts.mjs rewrites those links to the
+// origins the pair is deployed on, so the contract is checked against what the pages say
+// instead of one hardcoded host: the local demo and a hosted copy both pass.
+const hrefOf = (html, id) => {
+  const found = html.match(new RegExp(`id="${id}" href="([^"]+)"`));
+  return found ? new URL(found[1]) : null;
+};
+const pitchbookLink = hrefOf(matchdayHtml, "pitchbook-link");
+const matchdayLink = hrefOf(pitchbookHtml, "matchday-link");
+const holdCallers = () => [...pitchbookHoldWindow.match(/static CALLERS = (\[[\s\S]*?\])/)[1].matchAll(/"([^"]*)"/g)].map((match) => match[1]);
 
 test("the partner URL names PitchBook's own network", () => {
   const exported = pitchbookManifest.linking.exports[0];
   assert.equal(partner.pathname, `/${exported.url}`, "the URL's last segment is the partner's network name");
   assert.equal(partner.pathname, `/${pitchbookManifest.networks[0].name}`);
   // The runtime reads the manifest from the folder before the network name.
-  assert.equal(partner.origin, "http://localhost:8081");
+  assert.ok(["http:", "https:"].includes(partner.protocol), "the partner URL is an http(s) origin");
+  // The assistant is told to call the same site the page links to.
+  assert.ok(pitchbookLink, "matchday/index.html has a link to PitchBook");
+  assert.equal(partner.origin, pitchbookLink.origin);
 });
 
 test("the consent card names the partner, and the runtime may reach its origin", () => {
@@ -45,7 +58,8 @@ test("PitchBook shares both reads with any caller and the hold only with Haesol 
   assert.match(pitchbookBridge, /static EVERY_SITE = \["\*"\]/);
   assert.match(pitchbookBridge, /callerOrigins: BridgeActions\.EVERY_SITE/);
   // The hold's callers are exact origins, never "*".
-  assert.match(pitchbookHoldWindow, /static CALLERS = \[\s*"http:\/\/127\.0\.0\.1:8080",?\s*\]/);
+  assert.ok(matchdayLink, "pitchbook/index.html has a link to Haesol FC");
+  assert.deepEqual(holdCallers(), [matchdayLink.origin]);
   assert.doesNotMatch(pitchbookHoldWindow, /CALLERS = \["\*"\]/);
   assert.match(pitchbookHoldWindow, /confirmsInWindow: true/);
   // The visitor's details are typed in the window, never asked by an agent.
@@ -66,8 +80,11 @@ test("PitchBook's bridge names the module the build wrote into its manifest", ()
 });
 
 test("each page links to the other site", () => {
-  assert.match(matchdayHtml, /id="pitchbook-link" href="http:\/\/localhost:8081\/"/);
-  assert.match(pitchbookHtml, /id="matchday-link" href="http:\/\/127\.0\.0\.1:8080\/"/);
+  // Each page links to the origin the other side is served from, so the two agree.
+  assert.ok(pitchbookLink, "matchday/index.html has a link to PitchBook");
+  assert.ok(matchdayLink, "pitchbook/index.html has a link to Haesol FC");
+  assert.equal(pitchbookLink.origin, matchdayManifest.allowed_peers[0]);
+  assert.equal(matchdayLink.origin, holdCallers()[0]);
   // Both pages say where the other site's network lives.
   assert.match(matchdayHtml, /\/matchday_network/);
   assert.match(pitchbookHtml, /\/pitchbook/);

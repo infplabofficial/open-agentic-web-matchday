@@ -24,7 +24,7 @@ class BridgeActions {
    * The sites allowed to make the hold, as exact origins with the port.
    */
   static CALLERS = [
-    "http://127.0.0.1:8080",
+    "https://matchday-haesol.pages.dev",
   ];
 
   /**
