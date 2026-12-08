@@ -1,0 +1,25 @@
+# Cloudflare Pages / Netlify headers for the public agent artifacts.
+# Other agent sites fetch these from their own origin, so they need CORS.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+
+/matchday.network.json
+  Access-Control-Allow-Origin: *
+
+/links.json
+  Access-Control-Allow-Origin: *
+
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+
+/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+
+/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+
+# bridge/action-bridge.html is loaded in a hidden frame by caller sites: no CORS header
+# and no frame blocking. Do not add X-Frame-Options or frame-ancestors here.

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PitchBook Gimhae — futsal courts</title>
+    <meta name="description" content="Book a futsal court in Gimhae: prices by the hour, free times and a 30-minute hold. An agentic website that other agent sites can call.">
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>PitchBook</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#courts">Courts</a>
+        <a href="#quote">Prices</a>
+        <a href="#holds">Holds</a>
+        <a href="#assistant">Ask the assistant</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Futsal courts · Gimhae, South Korea</p>
+        <h1>Three courts, priced by the hour, open to any agent.</h1>
+        <p class="lede">
+          PitchBook rents its courts on an ordinary page and as an agentic website. Our
+          assistant prices your hours and holds a court for 30 minutes — and another
+          agentic site, <strong>Haesol FC</strong>, can ask it for a quote in the middle of
+          setting up a friendly.
+        </p>
+        <div class="hero-facts">
+          <div>
+            <span class="fact-label">Address</span>
+            <span id="page-address">88 Haesol-ro, Gimhae, Gyeongnam, South Korea</span>
+          </div>
+          <div>
+            <span class="fact-label">Phone</span>
+            <span id="page-phone">+82 55 312 9900</span>
+          </div>
+          <div>
+            <span class="fact-label">Email</span>
+            <span id="page-email">courts@pitchbook.example</span>
+          </div>
+          <div>
+            <span class="fact-label">Our neighbour</span>
+            <a id="matchday-link" href="http://127.0.0.1:8080/">Haesol FC — amateur football club</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="courts" aria-labelledby="courts-heading">
+        <h2 id="courts-heading">Courts</h2>
+        <p>
+          Rates are per hour. Weekend hours cost more, weekday evenings from 18:00 add a
+          peak rate, and outdoor courts add floodlights from 19:00. The price panel below
+          shows every line.
+        </p>
+        <div id="pitch-list" class="pitch-grid"></div>
+
+        <h3>Free times, next five days</h3>
+        <table>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Court</th><th scope="col">Free window</th><th scope="col">Rate</th></tr>
+          </thead>
+          <tbody id="availability-body"></tbody>
+        </table>
+      </section>
+
+      <section id="quote" aria-labelledby="quote-heading">
+        <h2 id="quote-heading">Prices and holds</h2>
+        <p>
+          Get a price, then hold the court for 30 minutes. Nothing is paid on this page:
+          the fee is paid at the court, and a hold that is not used simply expires.
+        </p>
+
+        <form id="quote-form" class="panel form">
+          <h3>Price a booking</h3>
+          <label for="quote-pitch">Court</label>
+          <select id="quote-pitch" name="pitch"></select>
+          <label for="quote-date">Date</label>
+          <input id="quote-date" name="date" type="date" required>
+          <label for="quote-start">Start time</label>
+          <input id="quote-start" name="start" type="time" min="08:00" max="21:00" step="3600" value="10:00" required>
+          <label for="quote-hours">Hours</label>
+          <input id="quote-hours" name="hours" type="number" min="1" max="3" value="2" required>
+          <label for="quote-players">Players</label>
+          <input id="quote-players" name="players" type="number" min="1" max="12" value="11" required>
+          <button type="submit">Get the price</button>
+          <p id="quote-result" class="result" role="status"></p>
+        </form>
+
+        <form id="hold-form" class="panel form">
+          <h3>Hold the court you just priced</h3>
+          <label for="hold-name">Name</label>
+          <input id="hold-name" name="name" maxlength="40" required>
+          <label for="hold-phone">Phone</label>
+          <input id="hold-phone" name="phone" maxlength="20" inputmode="tel" placeholder="+82 10 0000 0000" required>
+          <button type="submit">Hold for 30 minutes</button>
+          <p id="hold-result" class="result" role="status"></p>
+        </form>
+      </section>
+
+      <section id="holds" aria-labelledby="holds-heading">
+        <h2 id="holds-heading">Live holds</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">Hold</th><th scope="col">Court</th><th scope="col">When</th><th scope="col">Total</th><th scope="col">Expires</th></tr>
+          </thead>
+          <tbody id="hold-list"></tbody>
+        </table>
+        <p id="page-notice" class="note">
+          What this page cannot do: it takes no payment (the fee is paid at the court), it
+          does not rent bibs, balls or a referee, it does not turn a hold into a booking,
+          it does not book past 28 days ahead, and it does not arrange a league or a season.
+        </p>
+      </section>
+
+      <!-- Assistant mount. site.js uses #assistant-status and #agent-app; the runtime
+           fills the data-ns-slot elements. -->
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask PitchBook</h2>
+        <p>Ask which times are free, what your hours cost, or hold a court for 30 minutes.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        PitchBook Gimhae is a fictional venue in this demo. The assistant runs in your
+        browser on your own model key. Other agentic sites call this one's network at
+        <code>/pitchbook</code> and get only the reads its bridge shares.
+      </p>
+    </footer>
+  </body>
+</html>

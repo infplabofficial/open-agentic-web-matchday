@@ -1,0 +1,17 @@
+{
+  "name": "pitchbook-agentic-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PitchBook Gimhae — a court booking agentic website that other agent sites can call.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node ../tools/build-network.mjs pitchbook.hocon --manifest agent-manifest.json",
+    "check": "node ../tools/build-network.mjs pitchbook.hocon --manifest agent-manifest.json --check",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "serve": "node ../tools/serve-site.mjs . --port 8081 --open-as localhost",
+    "check-callers": "node tools/check-partner.mjs http://localhost:8081/pitchbook"
+  }
+}

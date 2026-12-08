@@ -1,0 +1,17 @@
+{
+  "name": "matchday-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Two linked agentic websites for amateur football: Haesol FC and PitchBook, for the Open Agentic Web Challenge.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/configure-hosts.mjs --reset",
+    "test": "node --test \"tests/*.test.mjs\" && node --test \"matchday/tests/*.test.mjs\" && node --test \"pitchbook/tests/*.test.mjs\"",
+    "test:contract": "node --test \"tests/*.test.mjs\"",
+    "serve:matchday": "node tools/serve-site.mjs matchday --port 8080 --open-as 127.0.0.1",
+    "serve:pitchbook": "node tools/serve-site.mjs pitchbook --port 8081 --open-as localhost"
+  }
+}

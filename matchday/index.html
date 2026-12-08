@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Haesol FC — MatchDay Agent</title>
+    <meta name="description" content="Haesol FC, an amateur football club in Gimhae. Team hours, guest slots and friendlies, with an assistant that can ask PitchBook for a court.">
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">해</span>
+        <span id="team-name">Haesol FC</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#slots">Guest slots</a>
+        <a href="#matches">Friendlies</a>
+        <a href="#squad">Squad</a>
+        <a href="#assistant">Ask the assistant</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Amateur football · Gimhae, South Korea</p>
+        <h1>Saturday football, settled by two agents.</h1>
+        <p class="lede">
+          Haesol FC publishes its hours, its squad and its open guest places as an agentic
+          website. Our assistant can talk to <strong>PitchBook</strong>, a second agentic
+          site that rents the futsal courts, and settle a match and the court in one go.
+        </p>
+        <div class="hero-facts">
+          <div>
+            <span class="fact-label">Next friendly</span>
+            <strong id="next-match">No friendly is booked yet.</strong>
+          </div>
+          <div>
+            <span class="fact-label">Home ground</span>
+            <span id="page-address">142 Haesol-ro, Gimhae, Gyeongnam, South Korea</span>
+          </div>
+          <div>
+            <span class="fact-label">Club phone</span>
+            <span id="page-phone">+82 55 312 7788</span>
+          </div>
+          <div>
+            <span class="fact-label">Court bookings</span>
+            <a id="pitchbook-link" href="http://localhost:8081/">PitchBook — futsal courts in Gimhae</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="hours" aria-labelledby="hours-heading">
+        <h2 id="hours-heading">Our hours</h2>
+        <p>We play in the same windows every week. A friendly has to start in one of them.</p>
+        <table>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Window</th><th scope="col">Venue</th></tr>
+          </thead>
+          <tbody id="window-list"></tbody>
+        </table>
+      </section>
+
+      <section id="slots" aria-labelledby="slots-heading">
+        <h2 id="slots-heading">Guest places</h2>
+        <p>
+          Short of players, we open a few places to guests. A guest pays the session fee at
+          the pitch on the day; this page takes no payment.
+        </p>
+        <table>
+          <thead>
+            <tr><th scope="col">Session</th><th scope="col">Needs</th><th scope="col">Places left</th><th scope="col">Fee</th><th scope="col"></th></tr>
+          </thead>
+          <tbody id="slot-list"></tbody>
+        </table>
+
+        <form id="join-form" class="panel form">
+          <h3>Join a session as a guest</h3>
+          <label for="join-slot">Session</label>
+          <select id="join-slot" name="slot"></select>
+          <label for="join-name">Player name</label>
+          <input id="join-name" name="name" maxlength="40" required>
+          <label for="join-position">Position</label>
+          <select id="join-position" name="position">
+            <option value="GK">GK — goalkeeper</option>
+            <option value="DF">DF — defender</option>
+            <option value="MF">MF — midfielder</option>
+            <option value="FW">FW — forward</option>
+          </select>
+          <input id="join-fee" name="fee" type="hidden">
+          <button type="submit">Book this place</button>
+          <p id="join-result" class="result" role="status"></p>
+        </form>
+      </section>
+
+      <section id="matches" aria-labelledby="matches-heading">
+        <h2 id="matches-heading">Friendlies</h2>
+        <p>
+          We take one friendly per window. Confirming a match puts it on our schedule; the
+          court is held on PitchBook, in PitchBook's own window, where you type your details.
+        </p>
+        <table>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Kick-off</th><th scope="col">Opponent</th><th scope="col">Players</th><th scope="col">Match</th></tr>
+          </thead>
+          <tbody id="match-list"></tbody>
+        </table>
+
+        <form id="match-form" class="panel form">
+          <h3>Put a friendly on our schedule</h3>
+          <label for="match-date">Date</label>
+          <input id="match-date" name="date" type="date" required>
+          <label for="match-hours">Hours</label>
+          <input id="match-hours" name="hours" type="number" min="1" max="4" value="2" required>
+          <label for="match-players">Players on our team sheet</label>
+          <input id="match-players" name="players" type="number" min="10" max="14" value="11" required>
+          <label for="match-opponent">Opponent</label>
+          <input id="match-opponent" name="opponent" maxlength="60" required>
+          <label for="match-quote">Court total quoted by PitchBook (KRW)</label>
+          <input id="match-quote" name="quote" type="number" min="0" step="1000" required>
+          <button type="submit">Confirm the match</button>
+          <p id="match-result" class="result" role="status"></p>
+        </form>
+
+        <details class="panel">
+          <summary>Cancel a guest booking</summary>
+          <form id="cancel-form" class="form">
+            <label for="cancel-code">Booking code</label>
+            <input id="cancel-code" name="code" maxlength="12" placeholder="HS-M-001" required>
+            <label for="cancel-name">Player name</label>
+            <input id="cancel-name" name="name" maxlength="40" required>
+            <button type="submit">Cancel the booking</button>
+            <p id="cancel-result" class="result" role="status"></p>
+          </form>
+        </details>
+      </section>
+
+      <section id="squad" aria-labelledby="squad-heading">
+        <h2 id="squad-heading">Squad</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">No.</th><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Level</th></tr>
+          </thead>
+          <tbody id="squad-list"></tbody>
+        </table>
+        <p id="page-notice" class="note">
+          What this page cannot do: it takes no payment or refunds, it does not change our
+          weekly windows, it does not rent courts (PitchBook does), and it does not register
+          players for a league or a season.
+        </p>
+      </section>
+
+      <!-- Assistant mount. site.js uses #assistant-status and #agent-app; the runtime
+           fills the data-ns-slot elements. -->
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Haesol FC</h2>
+        <p>Ask about our hours, guest places and friendlies, add a guest, or set up a match and ask PitchBook for the court.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens. When the assistant asks PitchBook, a card names PitchBook first.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Haesol FC is a fictional club in this demo. The assistant runs in your browser on
+        your own model key. Other agentic sites can call this one's network at
+        <code>/matchday_network</code>.
+      </p>
+    </footer>
+  </body>
+</html>

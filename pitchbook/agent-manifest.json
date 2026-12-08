@@ -1,0 +1,82 @@
+{
+  "brand": "PitchBook Assistant",
+  "networks": [
+    {
+      "name": "pitchbook",
+      "front_man": "pitchbook_assistant",
+      "hocon": "./pitchbook.network.json",
+      "description": "Ask which futsal court is free in Gimhae, what your hours cost, and hold a court for 30 minutes.",
+      "tags": [
+        "agentified-website",
+        "futsal",
+        "court-booking"
+      ],
+      "sample_queries": [
+        "Which courts are free this Sunday morning, and what do they cost?",
+        "Price Court A for two hours at 10:00 in three days.",
+        "Hold the court you just priced. My name is Sam Lee and my phone is +82 10 1234 5678.",
+        "Do you rent bibs, balls or a referee?",
+        "Can I book a court for next month?",
+        "What does two hours at the indoor arena cost on a Wednesday evening?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Page-local actions only; this site calls no partner site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pitchbook",
+    "front_man": "pitchbook_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pitchbook",
+        "front_man": "pitchbook_assistant",
+        "aliases": [
+          "pitchbook",
+          "pitchbook_assistant"
+        ],
+        "url": "pitchbook"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_pitch_state",
+      "list_availability",
+      "quote_booking",
+      "hold_booking"
+    ]
+  }
+}

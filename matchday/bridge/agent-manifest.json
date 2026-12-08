@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "matchday"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "brand": "Haesol FC Assistant",
+  "networks": [
+    {
+      "name": "matchday",
+      "front_man": "matchday_assistant",
+      "hocon": "./matchday.network.json",
+      "description": "Ask Haesol FC about its hours, guest places and friendlies, add a guest, and set up a match with PitchBook holding the court.",
+      "tags": [
+        "agentified-website",
+        "football",
+        "two-site-negotiation"
+      ],
+      "sample_queries": [
+        "When do you play in the next two weeks, and at which venue?",
+        "Which guest places are open on the next Saturday, and what do they cost?",
+        "Add me as a goalkeeper for the next Saturday guest session. My name is Daniel Oh.",
+        "Can we play a friendly on the next Saturday at 10:00? We are eleven players and our team is Jangyu Rovers.",
+        "What would two hours on that Saturday morning cost at your ground?",
+        "Can you book a referee for us or sell me a club shirt?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner site in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "matchday",
+    "front_man": "matchday_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#166534"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "matchday",
+        "front_man": "matchday_assistant",
+        "aliases": [
+          "matchday",
+          "matchday_assistant"
+        ],
+        "url": "matchday"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_team_state",
+      "list_mercenary_slots",
+      "confirm_mercenary",
+      "cancel_mercenary",
+      "confirm_match"
+    ]
+  }
+}

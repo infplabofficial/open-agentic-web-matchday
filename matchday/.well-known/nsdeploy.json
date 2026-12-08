@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "matchday",
+      "front_man": "matchday_assistant",
+      "aliases": [
+        "matchday",
+        "matchday_assistant"
+      ],
+      "url": "matchday"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

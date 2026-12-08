@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "pitchbook",
+      "front_man": "pitchbook_assistant",
+      "aliases": [
+        "pitchbook",
+        "pitchbook_assistant"
+      ],
+      "url": "pitchbook"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "matchday-agentic-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Haesol FC — an agentic website whose assistant can call PitchBook's agent network.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node ../tools/build-network.mjs matchday.hocon --manifest agent-manifest.json",
+    "check": "node ../tools/build-network.mjs matchday.hocon --manifest agent-manifest.json --check",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "serve": "node ../tools/serve-site.mjs . --port 8080 --open-as 127.0.0.1",
+    "check-partner": "node tools/check-partner.mjs http://localhost:8081/pitchbook --origin http://127.0.0.1:8080"
+  }
+}
