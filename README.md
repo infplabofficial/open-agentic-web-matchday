@@ -134,9 +134,9 @@ Two static sites, two Cloudflare Pages projects. Nothing else is needed.
 
 ### Submitting to Devpost
 
-* **Site URL:** the Haesol FC deployment (`https://matchday.pages.dev/`) — it contains the
+* **Site URL:** the Haesol FC deployment (`https://matchday-haesol.pages.dev/`) — it contains the
   four required elements and demonstrates the call to the second site. Give PitchBook's URL
-  in the description as the linked site.
+  (`https://pitchbook-haesol.pages.dev/`) in the description as the linked site.
 * **2-minute YouTube video:** a screen recording of the scene above, with **your own voice**
   explaining it. Script outline in `docs/video-script.md`.
 * **Screenshots:** the team page, the consent card, PitchBook's hold window, and the result

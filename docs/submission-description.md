@@ -65,5 +65,5 @@ and can be asked by any agent the visitor chooses. The toolkit that makes it wor
 network, a browser runtime, a bridge that shares only named actions) is published here in
 full, so another club or venue can copy it: this is two sites, but the pattern is a league.
 
-[Haesol FC](https://matchday.pages.dev/) · [PitchBook](https://pitchbook.pages.dev/) ·
+[Haesol FC](https://matchday-haesol.pages.dev/) · [PitchBook](https://pitchbook-haesol.pages.dev/) ·
 [source](https://github.com/)
