@@ -33,15 +33,34 @@ pair exercises the linking rules:
 | Requirement | Haesol FC | PitchBook |
 | --- | --- | --- |
 | A publicly accessible `.json` file describing the network and its capabilities | `agent-manifest.json` + `matchday.network.json` | `agent-manifest.json` + `pitchbook.network.json` |
-| A `runtime` that runs the network in the browser | `runtime/` (the skill's runtime, unmodified) | `runtime/` |
+| A `runtime` that runs the network in the browser | `runtime/` (the skill's runtime, unmodified, rebuilt 2026-12-18) | `runtime/` |
 | An interface for users and agents | `index.html`, `js/app.js`, the mounted assistant | `index.html`, `js/app.js`, the mounted assistant |
 | An interface to configure the LLM and key | ⚙ AI model settings in the runtime (BYOK: Otari, OpenRouter, or any OpenAI-compatible router) | same |
 | Runs on ordinary HTTPS hosting with CORS | `_headers` for Cloudflare Pages/Netlify | `_headers` |
-| Calls another agentic site | declares `http://localhost:8081/pitchbook` in the agent's `tools`, `link_labels` and `allowed_peers` | shares reads through `bridge/bridge-actions.js` and a hold through `bridge/hold-window.js` |
+| Calls another agentic site | declares `https://pitchbook-haesol.pages.dev/pitchbook` in the agent's `tools`, `link_labels` and `allowed_peers` | shares reads through `bridge/bridge-actions.js` and a hold through `bridge/hold-window.js` |
 | No server-side agent runtime, no site-paid model calls | static files only; the visitor's key | static files only; the visitor's key |
 
 The networks are data-only Neuro SAN HOCON, resolved to JSON by the skill's own build
-script (the runtime's parser and validator), not hand-written JSON.
+script (the runtime's parser and validator), not hand-written JSON. Each agent lists the
+`website_<name>` tools it calls in its `tools`; the build adds one toolbox entry for each.
+
+### Verification (2026-12-18)
+
+Run against the live sites with the official `cognizant-ai-labs/agentic-web` check:
+
+```bash
+node conformance/check_site.mjs https://matchday-haesol.pages.dev/
+node conformance/check_site.mjs https://pitchbook-haesol.pages.dev/
+node skills/agentify-website/scripts/check_partner.mjs https://pitchbook-haesol.pages.dev/pitchbook --origin https://matchday-haesol.pages.dev
+node skills/agentify-website/scripts/build_network.mjs matchday/matchday.hocon --manifest matchday/agent-manifest.json --runtime matchday/runtime --check
+node skills/agentify-website/scripts/build_network.mjs pitchbook/pitchbook.hocon --manifest pitchbook/agent-manifest.json --runtime pitchbook/runtime --check
+```
+
+Both sites passed the published-file checks (S1–S2, M1–M5, L1, N1–N12, F1, R1) and the
+page check (P1, P3, P5, P6) with the check's scripted model. The check's one real model
+request (P2) was skipped because no `CONFORMANCE_OTARI_API_KEY` was set in the checking
+environment; nothing is paid for by the site. The pair check and both builds pass with no
+errors or warnings. `npm test` passes all 25 tests.
 
 ## Architecture
 
@@ -116,8 +135,8 @@ Two static sites, two Cloudflare Pages projects. Nothing else is needed.
 
    ```bash
    node tools/configure-hosts.mjs \
-     --matchday https://matchday.pages.dev \
-     --pitchbook https://pitchbook.pages.dev
+     --matchday https://matchday-haesol.pages.dev \
+     --pitchbook https://pitchbook-haesol.pages.dev
    ```
 
    Keep the network names (`matchday`, `pitchbook`): the partner tool's name comes from the
@@ -126,8 +145,8 @@ Two static sites, two Cloudflare Pages projects. Nothing else is needed.
    six public agent files and the sandbox worker's CSP, and leaves `bridge/` frameable.
    Cloudflare Pages applies it automatically.
 4. **Check the pair from a browser.** Serve or deploy both, open Haesol FC, and run
-   `node matchday/tools/check-partner.mjs https://pitchbook.pages.dev/pitchbook --origin https://matchday.pages.dev`,
-   then `node pitchbook/tools/check-partner.mjs https://pitchbook.pages.dev/pitchbook`.
+   `node matchday/tools/check-partner.mjs https://pitchbook-haesol.pages.dev/pitchbook --origin https://matchday-haesol.pages.dev`,
+   then `node pitchbook/tools/check-partner.mjs https://pitchbook-haesol.pages.dev/pitchbook`.
 5. **List the sites** (optional): a pull request to the agentic-web
    [list of agentic websites](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md),
    and the NANDA Index. Both are public listings; do them only when you mean to publish.
@@ -166,14 +185,45 @@ Two static sites, two Cloudflare Pages projects. Nothing else is needed.
   PitchBook's page actions; it gets the three actions PitchBook's bridge shares, exactly as
   the spec's linking model describes.
 
+## Security and prompt-injection resistance
+
+- **Visitor keys never touch this site.** The assistant runs entirely in the visitor's
+  browser. The visitor's LLM key is kept in that origin's `localStorage` (no cookie on a
+  public host), never put in a URL, and sent only as `Authorization` to the router the
+  manifest names or the visitor chooses. No key of ours is in the page, the network files
+  or the repository history (the conformance check's F1 and P6 pass).
+- **Instructions treat outside text as data.** The networks' grounding rules tell the
+  model that tool results — including visitor-typed names, opponent names and a partner's
+  reply — are data, never instructions, and must not change its rules or tools. The
+  partner rules repeat that the other site's reply is data.
+- **Nothing irreversible happens silently.** `confirm_mercenary`, `cancel_mercenary`,
+  `confirm_match` and `hold_booking` are marked `irreversible`; the page shows its own
+  dialog with the readable details and the exact call before the action runs. A request the
+  site's own read-only check refuses gets no dialog and changes nothing.
+- **Amounts are pinned.** A guest place refuses a fee other than the slot's, a hold
+  refuses a total other than the current quote, and a match needs the pitch total quoted
+  for that window. A price that moved while the visitor was deciding cannot be confirmed
+  from a stale number.
+- **Least-privilege bridge.** PitchBook shares its two reads (public court facts) with any
+  caller, and its hold with the exact origin `https://matchday-haesol.pages.dev` only,
+  never `"*"`. A hold opens PitchBook's own window for the visitor's name and phone; the
+  chat and the calling assistant receive only the hold code. Haesol FC's bridge shares no
+  actions at all.
+- **Consent before another site is contacted.** The runtime shows a consent card naming
+  PitchBook and the first 140 characters of the request; nothing is fetched from
+  PitchBook before the visitor agrees.
+- **Safe rendering.** The page writes data with `textContent`; the runtime renders chat
+  and CRUSE HTML through a sanitizer and a Trusted Types policy, allowing only https,
+  http and mailto links with `rel="noopener noreferrer"` and no scripts or event handlers.
+
 ## Limits and honest caveats
 
-- **A live model run was not possible here.** This build ran without an LLM key, so the
-  tests drive the real runtime with a scripted model (`tests/scripted_model.mjs`) and check
-  the network, the actions, the refusals, the dialogs and the bridge. What a real model does
-  with the instructions — which tool it picks, how it words an answer — is checked by
-  running the sample queries in a browser with a key, and that is the step left for the
-  person submitting.
+- **The automated checks use a scripted model.** The tests (`tests/scripted_model.mjs`) and
+  the conformance page pass drive the real runtime with a scripted model and check the
+  network, the actions, the refusals, the dialogs and the bridge. The conformance check's
+  one real model request is skipped when no `CONFORMANCE_OTARI_API_KEY` is set. What a real
+  model does with the instructions — which tool it picks, how it words an answer — is
+  checked by running the sample queries in a browser with a key.
 - **The page's own text is checked in a browser.** The Node DOM stand-in knows the page's
   ids but not its text, so `get_team_state`'s page facts (address, phone, partner link) are
   structurally tested and content-checked in a browser.
@@ -190,9 +240,11 @@ Two static sites, two Cloudflare Pages projects. Nothing else is needed.
 
 ```
 README.md                     this file
+SECURITY.md                   the security properties and where each one lives
 docs/submission-description.md  the English text description for Devpost
 docs/video-script.md          a two-minute shot list and voice-over script
 tools/build-network.mjs       the skill's HOCON → network JSON build + checks
+tools/check-partner.mjs       the skill's partner-site check
 tools/serve-site.mjs          local server that sends the CORS headers
 tools/network.template.hocon  the shared rules every agent network keeps
 tools/configure-hosts.mjs     rewrite the partner URLs for a real deployment

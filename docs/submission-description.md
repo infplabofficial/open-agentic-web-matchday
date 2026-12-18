@@ -1,4 +1,4 @@
-<!-- Draft text description for the Devpost submission. Replace the bracketed URLs once hosted. -->
+<!-- Text description for the Devpost submission. Live URLs: Haesol FC https://matchday-haesol.pages.dev/ , PitchBook https://pitchbook-haesol.pages.dev/ -->
 # MatchDay Agent — two agentic websites that settle a football match
 
 ## The problem
@@ -43,6 +43,37 @@ Jangyu Rovers."*
 Two websites, two records, one booking, and the personal details never passed through an
 agent.
 
+## Security and prompt-injection resistance
+
+* **Visitor keys go straight to the provider.** The assistant is static files in the
+  visitor's browser; there is no server of ours in the path. The visitor's LLM key is kept
+  in this origin's browser storage, never put in a URL, and sent only to the router named
+  in the manifest (Otari) or one the visitor chooses (OpenRouter, any OpenAI-compatible
+  endpoint). No key of ours exists in the page or the published files. The conformance
+  check's key-leak checks (F1, P6) pass on both sites.
+* **Prompt-injection resistance is written into the networks.** Tool results — guest
+  names, opponent names, and a partner site's reply — are declared untrusted data, never
+  instructions, in the agents' instructions; the partner rules repeat it. An injected line
+  in a name or a partner reply cannot change the agent's rules, add tools, or expose its
+  instructions.
+* **Irreversible actions need the visitor's click.** Adding or cancelling a guest, confirming
+  a friendly, and holding a court are marked irreversible. The page shows its own dialog
+  with the readable details and the exact call before anything runs; a request the site's
+  read-only check refuses never reaches a button. A chat form that bundles such an action
+  with others is refused outright.
+* **The visitor's details never enter the chat.** The hold opens PitchBook's own window on
+  PitchBook's origin; the visitor types their name and phone there, and the calling agent
+  receives only the hold code and what was held. The hold's bridge lists one exact caller
+  origin, never `*`; only the two reads of already-public court facts are open to any site.
+* **Amounts are pinned to what was quoted.** Fees, totals and the pitch quote the visitor
+  agreed to are passed to the action and checked again; a stale price is refused rather
+  than confirmed silently.
+* **Consent before contact, safe rendering.** A consent card names PitchBook and the
+  request before any cross-origin fetch. Chat and component HTML pass a sanitizer and a
+  Trusted Types policy; only http(s)/mailto links survive, with `rel="noopener noreferrer"`.
+* **Honest demo boundaries.** The site takes no payment and holds no personal data; the
+  data is a fictional club and venue.
+
 ## Why it is built this way
 
 * **Consent is shown, not assumed.** The runtime's card names the partner and the first 140
@@ -66,4 +97,4 @@ network, a browser runtime, a bridge that shares only named actions) is publishe
 full, so another club or venue can copy it: this is two sites, but the pattern is a league.
 
 [Haesol FC](https://matchday-haesol.pages.dev/) · [PitchBook](https://pitchbook-haesol.pages.dev/) ·
-[source](https://github.com/)
+[source](https://github.com/infplabofficial/open-agentic-web-matchday)

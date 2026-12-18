@@ -7,6 +7,7 @@
 the **agentify-website** skill in
 [`cognizant-ai-labs/agentic-web`](https://github.com/cognizant-ai-labs/agentic-web)
 (Apache License 2.0), the reference toolchain published for the Open Agentic Web Challenge.
+They were last refreshed from that repository on 2026-12-18.
 
 Licence text: `tools/LICENSE-agentic-web.txt` (runtime) and the same Apache-2.0 terms for the
 scripts. Changes made here:

@@ -110,10 +110,11 @@ test("the manifest, the network and the sample queries agree", () => {
   assert.deepEqual(entry.sample_queries, config.metadata.sample_queries);
   assert.equal(network.findFrontMan(), FRONT_AGENT);
   assert.deepEqual(validateNetwork(network).errors, []);
-  // This site calls no partner: no link labels, no allowed peers, an empty tools list.
+  // This site calls no partner: no link labels, no allowed peers, and the front agent
+  // lists only its own website actions, each as a website_<name> tool.
   assert.equal(config.link_labels, undefined);
   assert.deepEqual(manifest.allowed_peers, []);
-  assert.deepEqual(network.getAgentSpec(FRONT_AGENT).tools, []);
+  assert.deepEqual(network.getAgentSpec(FRONT_AGENT).tools, manifest.actions.agentTools.map((name) => `website_${name}`));
 });
 
 test("every action in agentTools is registered local-only, and nothing else is", async () => {

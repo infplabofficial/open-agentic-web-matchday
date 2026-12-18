@@ -21,7 +21,7 @@ const pitchbookHoldWindow = await read("pitchbook/bridge/hold-window.js");
 const matchdayHtml = await read("matchday/index.html");
 const pitchbookHtml = await read("pitchbook/index.html");
 
-const partnerUrl = matchdayNetwork.tools[0].tools[0];
+const partnerUrl = matchdayNetwork.tools[0].tools.find((tool) => /^https?:/.test(tool));
 const partner = new URL(partnerUrl);
 
 // Each page names the other site. tools/configure-hosts.mjs rewrites those links to the
@@ -86,7 +86,7 @@ test("each page links to the other site", () => {
   assert.equal(pitchbookLink.origin, matchdayManifest.allowed_peers[0]);
   assert.equal(matchdayLink.origin, holdCallers()[0]);
   // Both pages say where the other site's network lives.
-  assert.match(matchdayHtml, /\/matchday_network/);
+  assert.match(matchdayHtml, /\/matchday\b/);
   assert.match(pitchbookHtml, /\/pitchbook/);
 });
 
